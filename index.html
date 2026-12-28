@@ -43,7 +43,7 @@
 
   --shadow-lg: 0 22px 50px rgba(15, 23, 42, 0.16);
 
-  --sidebar-w: 256px; --topbar-h: 58px; --insp-w: 390px;
+  --sidebar-w: 256px; --topbar-h: 58px; --insp-w: 320px;
 
 }
 
@@ -257,6 +257,14 @@ code, pre, .mono { font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", 
 
 .pill-tab.active { background: var(--bg-elevated); color: var(--accent); box-shadow: var(--shadow-sm); }
 
+.hld-label-switch { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-subtle); }
+
+.hld-label-switch[hidden] { display: none; }
+
+.hld-label-switch .btn { padding: 6px 8px; font-size: 10.8px; }
+
+.hld-label-switch .btn.active { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+
 .canvas-shell {
 
   position: relative; flex: 1; overflow: hidden; min-height: 0; isolation: isolate;
@@ -270,6 +278,8 @@ code, pre, .mono { font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", 
 }
 
 .canvas-shell.grabbing { cursor: grabbing; }
+
+#shell-hld .minimap { display: none; }
 
 .canvas-stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
 
@@ -303,6 +313,11 @@ code, pre, .mono { font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", 
   font-size: 9.1px !important;
 }
 
+#svg-hld[data-label-mode="plain"] .t-tiny:not(.hld-handoff-label) { display: none; }
+
+#svg-hld[data-label-mode="plain"] .t-chip,
+#svg-hld[data-label-mode="plain"] .hld-chip-bg { display: none; }
+
 #svg-hld .t-edge, #svg-req .t-edge, #svg-sdlc .t-edge, #svg-stlc .t-edge, #svg-sec .t-edge, #svg-seq .t-edge {
   paint-order: stroke;
   stroke: var(--bg-canvas);
@@ -326,6 +341,8 @@ code, pre, .mono { font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", 
 .node:hover rect.hit { stroke: var(--accent) !important; stroke-width: 2.6 !important; }
 
 .node:focus-visible rect.hit { stroke: var(--accent) !important; stroke-width: 3 !important; filter: drop-shadow(0 0 4px rgba(37, 99, 235, .38)); }
+
+.node { outline: none; }
 
 .node.selected rect.hit { stroke: var(--accent) !important; stroke-width: 3 !important; filter: drop-shadow(0 6px 14px rgba(37,99,235,0.28)); }
 
@@ -362,6 +379,10 @@ code, pre, .mono { font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", 
 .leg-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; color: var(--text-2); }
 
 .leg-swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+.leg-line { width: 20px; height: 0; border-top: 2px solid var(--text-muted); flex-shrink: 0; }
+
+.leg-line.dashed { border-top-style: dashed; }
 
 .minimap {
 
@@ -416,6 +437,8 @@ code, pre, .mono { font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", 
 .insp-sec h4 { margin: 0 0 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 800; }
 
 .insp-sec p { margin: 0 0 6px; color: var(--text-2); }
+
+.insp-hint { margin: 4px 0 0; padding: 9px 10px; border-radius: 8px; background: var(--bg-subtle); color: var(--text-muted); font-size: 11px; line-height: 1.45; }
 
 .hero {
 
@@ -677,10 +700,11 @@ pre.code { margin: 0; padding: 13px 14px; background: var(--code-bg); color: var
 
 .guided-walkthrough {
 
-  position: fixed; right: 20px; bottom: 18px; z-index: 100;
-  width: min(820px, calc(100vw - 32px)); max-height: min(38vh, 360px); overflow-y: auto;
+  position: fixed; right: 16px; top: 76px; bottom: auto; z-index: 100;
+  width: min(440px, calc(100vw - 32px)); max-height: min(520px, calc(100vh - 94px)); overflow-y: auto;
   padding: 14px; background: var(--bg-elevated); color: var(--text);
   border: 1px solid var(--accent-border); border-radius: 14px; box-shadow: var(--shadow-lg);
+  overscroll-behavior: contain;
 
 }
 
@@ -725,14 +749,22 @@ pre.code { margin: 0; padding: 13px 14px; background: var(--code-bg); color: var
 .subbar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
 @media (max-width: 760px) {
-  .guided-walkthrough { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-height: 62vh; padding: 11px; }
+  .guided-walkthrough { right: 8px; left: 8px; top: auto; bottom: 8px; width: auto; max-height: 62vh; padding: 11px; }
   .walkthrough-grid { grid-template-columns: 1fr; }
+  .hld-support-grid { grid-template-columns: 1fr; }
+  .hld-review-grid { grid-template-columns: 1fr; gap: 12px; }
+  .hld-section-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
   .subbar-actions { justify-content: flex-start; }
   .subbar { align-items: flex-start; padding: 8px; }
   .subbar .pill-tabs { max-width: 100%; flex-wrap: nowrap; overflow-x: auto; }
   .subbar .pill-tab { flex: 0 0 auto; white-space: nowrap; }
   .canvas-hud { left: 8px; bottom: 8px; max-width: calc(100% - 16px); flex-wrap: wrap; gap: 4px; padding: 4px; }
   .canvas-hud .btn { padding: 5px 7px; }
+  .inspector {
+    position: fixed; z-index: 110; left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-width: none; height: min(62vh, 460px);
+    border-left: 0; border-top: 1px solid var(--border); border-radius: 14px 14px 0 0;
+  }
+  .inspector.closed { margin-right: 0; transform: translateY(100%); }
 }
 
 @media (max-width: 420px) {
@@ -788,12 +820,18 @@ body.presenting .pres-nav { display: flex; }
 
 @media (max-width: 1180px) {
 
+  :root { --insp-w: 300px; }
   .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
   .sim-grid, .adr-body { grid-template-columns: 1fr; }
 
   .cart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
+}
+
+@media (min-width: 761px) and (max-width: 1180px) {
+  .hld-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hld-flow-step:not(:last-child)::after { display: none; }
 }
 
 @media (max-width: 960px) {
@@ -808,6 +846,14 @@ body.presenting .pres-nav { display: flex; }
 
   .minimap { display: none !important; }
 
+}
+
+@media (max-width: 760px) {
+  .inspector {
+    position: fixed; z-index: 110; left: 0; right: 0; top: auto; bottom: 0;
+    width: 100%; max-width: none; height: min(62vh, 460px);
+  }
+  .inspector.closed { margin-right: 0; transform: translateY(100%); }
 }
 
 @media print {
@@ -924,7 +970,7 @@ body.presenting .pres-nav { display: flex; }
 
         <span class="badge b-green">CORE BASELINE LOCKED</span><br>
 
-        <span class="badge b-amber">OPEN: GATEWAY / SSE AUTH</span>
+        <span class="badge b-blue">APIM + FETCH-BASED SSE BASELINE</span>
 
         <div style="margin-top:7px;font-size:10px;">
 
@@ -1038,7 +1084,7 @@ body.presenting .pres-nav { display: flex; }
 
           <div class="g3">
 
-            <div class="card accent-left" style="cursor:pointer" data-jump="hld"><h3>System Architecture &amp; Data</h3><p>Six core layers with two supporting bands, plus data ownership, handoffs, and context formats.</p><span class="badge b-blue">Open Architecture →</span></div>
+            <div class="card accent-left" style="cursor:pointer" data-jump="hld"><h3>System Architecture &amp; Data</h3><p>Explore the system map in plain or technical labels, inspect component responsibilities, and open the data and recovery details.</p><span class="badge b-blue">Open Architecture →</span></div>
 
             <div class="card green-left" style="cursor:pointer" data-jump="workflow"><h3>Runnable Workflow &amp; Loops</h3><p>Step through the live interactive End-to-End Workflow Simulator + Sequence Diagram + all 8 bounded feedback loops.</p><span class="badge b-green">Run Live Workflow →</span></div>
 
@@ -1077,22 +1123,27 @@ body.presenting .pres-nav { display: flex; }
 
         <div class="subbar">
 
-          <div class="pill-tabs" id="hldTabs">
+          <div class="pill-tabs" id="hldTabs" role="tablist" aria-label="System architecture views">
 
-            <button class="pill-tab active" data-htab="diagram">6-Layer HLD Diagram (Interactive)</button>
+            <button class="pill-tab active" id="hldDiagramTab" data-htab="diagram" role="tab" aria-selected="true" aria-controls="shell-hld">System architecture diagram</button>
 
-            <button class="pill-tab" data-htab="data">Database, Context Sharing &amp; Formats</button>
+            <button class="pill-tab" id="hldDataTab" data-htab="data" role="tab" aria-selected="false" aria-controls="hldDataPane">Data &amp; context details</button>
 
           </div>
 
           <div class="subbar-actions">
-            <span style="font-size:11.5px;color:var(--text-muted);">6 core layers; 4B/5B are supporting bands · Drag to pan · Click a node to inspect</span>
+            <span id="hldTabHint" style="font-size:11.5px;color:var(--text-muted);">Layers group responsibilities, not time order. Choose plain or technical labels, then select a box for details.</span>
+            <div class="hld-label-switch" id="hldLabelSwitch" role="group" aria-label="Component label style">
+              <button class="btn active" type="button" data-hld-label-mode="plain" aria-pressed="true">Plain labels</button>
+              <button class="btn" type="button" data-hld-label-mode="technical" aria-pressed="false">Technical labels</button>
+            </div>
             <button class="btn" id="startArchitectureWalkthrough" type="button">Walk through architecture</button>
+
           </div>
 
         </div>
 
-        <div class="canvas-shell" id="shell-hld" role="region" aria-label="System architecture diagram">
+        <div class="canvas-shell" id="shell-hld" role="tabpanel" aria-labelledby="hldDiagramTab">
 
           <div class="canvas-stage" id="stage-hld"><svg id="svg-hld" class="svg-view active" width="1460" height="900" viewBox="0 0 1460 900" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)">
 
@@ -1180,35 +1231,35 @@ body.presenting .pres-nav { display: flex; }
 
 <rect x="20" y="18" width="1420" height="106" rx="14" class="band-blue"/>
 
-<text x="36" y="38" class="t-band">LAYER 1 · EXPERIENCE, IDENTITY &amp; HUMAN-IN-THE-LOOP</text>
+<text x="36" y="38" class="t-band">LAYER 1 · PEOPLE, SIGN-IN &amp; HUMAN APPROVALS</text>
 
 <rect x="20" y="142" width="1420" height="114" rx="14" class="band-bg"/>
 
-<text x="36" y="162" class="t-band">LAYER 2 · EDGE GATEWAY, BACKEND API &amp; SINGLE WORKFLOW CONTROL PLANE</text>
+<text x="36" y="162" class="t-band">LAYER 2 · REQUEST ENTRY &amp; WORKFLOW COORDINATION</text>
 
 <rect x="20" y="274" width="1420" height="108" rx="14" class="band-red"/>
 
-<text x="36" y="294" class="t-band">LAYER 3 · SECURITY, 4-LAYER GUARDRAILS &amp; ZERO-SECRET CREDENTIAL BROKER</text>
+<text x="36" y="294" class="t-band">LAYER 3 · SAFETY CHECKS &amp; CONTROLLED TOOL ACCESS</text>
 
 <rect x="20" y="400" width="1020" height="184" rx="14" class="band-teal"/>
 
-<text x="36" y="416" class="t-band">LAYER 4 · AGENT EXECUTION PLANE — 3 HOSTED MICROSERVICE FACTORIES (12 SPECIALIST AGENTS)</text>
+<text x="36" y="416" class="t-band">LAYER 4 · THREE SPECIALIST FACTORY SERVICES</text>
 
 <rect x="1060" y="400" width="380" height="184" rx="14" class="band-purple"/>
 
-<text x="1076" y="416" class="t-band">LAYER 4B · MODEL INFERENCE &amp; ROUTER</text>
+<text x="1076" y="416" class="t-band">LAYER 4B · APPROVED AI MODEL ROUTE</text>
 
 <rect x="20" y="602" width="1020" height="122" rx="14" class="band-amber"/>
 
-<text x="36" y="622" class="t-band">LAYER 5 · SINGLE-OWNER DATA STORES, IMMUTABLE EVIDENCE &amp; OPTIONAL CACHE</text>
+<text x="36" y="622" class="t-band">LAYER 5 · WORKFLOW RECORDS, FILES &amp; EVIDENCE</text>
 
 <rect x="1060" y="602" width="380" height="122" rx="14" class="band-bg"/>
 
-<text x="1076" y="622" class="t-band">LAYER 5B · EXTERNAL SYSTEMS &amp; SANDBOX</text>
+<text x="1076" y="622" class="t-band">LAYER 5B · CONNECTED SYSTEMS &amp; ISOLATED TESTS</text>
 
 <rect x="20" y="744" width="1420" height="126" rx="14" class="band-bg"/>
 
-<text x="36" y="764" class="t-band">LAYER 6 · OBSERVABILITY, EVALUATION, CI/CD &amp; STACK CARTRIDGES</text>
+<text x="36" y="764" class="t-band">LAYER 6 · MONITORING, QUALITY CHECKS &amp; DEPLOYMENT</text>
 
 <g class="node" data-id="hld-ui">
 
@@ -1224,7 +1275,7 @@ body.presenting .pres-nav { display: flex; }
 
   <text x="52" y="87" class="t-sub">Chat, Workflow, Diff Viewer, Cost, SSE</text>
 
-  <text x="52" y="101" class="t-tiny">Typed REST + EventSource live feed</text>
+  <text x="52" y="101" class="t-tiny">REST + fetch-based live status stream</text>
 
 </g>
 
@@ -1310,7 +1361,7 @@ body.presenting .pres-nav { display: flex; }
 
   <text x="251.0" y="190.4" text-anchor="middle" class="t-chip" fill="#1d4ed8">EDGE</text>
 
-  <text x="52" y="197" class="t-title">API Gateway (APIM or MuleSoft)</text>
+  <text x="52" y="197" class="t-title">Azure API Management (APIM)</text>
 
   <text x="52" y="213" class="t-sub">Rate limiting, TLS 1.3, WAF</text>
 
@@ -1534,17 +1585,20 @@ body.presenting .pres-nav { display: flex; }
 
 </g>
 
-<rect x="52" y="528" width="280" height="20" rx="5" fill="#f0fdfa" stroke="#99f6e4"/>
+<g class="hld-handoff">
+  <rect x="52" y="528" width="280" height="20" rx="5" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="192" y="541" text-anchor="middle" class="t-tiny hld-handoff-label" fill="#0f766e">JSON Handover -> Blob URI -> G1 Gate</text>
+</g>
 
-<text x="192" y="541" text-anchor="middle" class="t-tiny" fill="#0f766e">JSON Handover -> Blob URI -> G1 Gate</text>
+<g class="hld-handoff">
+  <rect x="377" y="528" width="300" height="20" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="527" y="541" text-anchor="middle" class="t-tiny hld-handoff-label" fill="#1d4ed8">Docker CI (Net-Deny) -> G3 Staging Merge</text>
+</g>
 
-<rect x="377" y="528" width="300" height="20" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
-
-<text x="527" y="541" text-anchor="middle" class="t-tiny" fill="#1d4ed8">Docker CI (Net-Deny) -> G3 Staging Merge</text>
-
-<rect x="722" y="528" width="286" height="20" rx="5" fill="#eef2ff" stroke="#c7d2fe"/>
-
-<text x="865" y="541" text-anchor="middle" class="t-tiny" fill="#4338ca">Staging E2E -> G4 Gate -> Main/Prod</text>
+<g class="hld-handoff">
+  <rect x="722" y="528" width="286" height="20" rx="5" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text x="865" y="541" text-anchor="middle" class="t-tiny hld-handoff-label" fill="#4338ca">Staging E2E -> G4 Gate -> Main/Prod</text>
+</g>
 
 <g class="node" data-id="hld-router">
 
@@ -1856,25 +1910,25 @@ body.presenting .pres-nav { display: flex; }
 
 <div class="legend-card">
 
-  <h4>Diagram Legend</h4>
+  <h4>How to read this map</h4>
 
-  <div class="leg-row"><span class="leg-swatch" style="background:#2563eb"></span>Core UI / API / SDLC</div>
+  <div class="leg-row"><span class="leg-swatch" style="background:linear-gradient(135deg,#2563eb 0 50%,#0f766e 50%)"></span>Portal, workflow &amp; factories</div>
 
-  <div class="leg-row"><span class="leg-swatch" style="background:#0f766e"></span>Control Plane / Req. Factory</div>
+  <div class="leg-row"><span class="leg-swatch" style="background:linear-gradient(135deg,#4338ca 0 50%,#b45309 50%)"></span>Identity, testing &amp; approvals</div>
 
-  <div class="leg-row"><span class="leg-swatch" style="background:#4338ca"></span>Identity / Reviewer / STLC</div>
+  <div class="leg-row"><span class="leg-swatch" style="background:#6d28d9"></span>AI model route</div>
 
-  <div class="leg-row"><span class="leg-swatch" style="background:#6d28d9"></span>Model Router / DIAL / Cartridges</div>
+  <div class="leg-row"><span class="leg-swatch" style="background:linear-gradient(135deg,#b45309 0 50%,#b91c1c 50%)"></span>Data, safeguards &amp; limits</div>
 
-  <div class="leg-row"><span class="leg-swatch" style="background:#b45309"></span>HITL Gates / Data Stores</div>
+  <div class="leg-row"><span class="leg-swatch" style="background:linear-gradient(135deg,#15803d 0 50%,#64748b 50%)"></span>Build, monitoring &amp; integrations</div>
 
-  <div class="leg-row"><span class="leg-swatch" style="background:#15803d"></span>Deterministic CI / Sandbox</div>
+  <div class="leg-row"><span class="leg-line"></span>Main hand-off or request path</div>
 
-  <div class="leg-row"><span class="leg-swatch" style="background:#b91c1c"></span>Guardrails / Secrets / Stop</div>
+  <div class="leg-row"><span class="leg-line dashed"></span>Supporting link, often asynchronous</div>
 
   <div style="margin-top:8px;padding-top:7px;border-top:1px solid var(--border);font-size:10.5px;color:var(--text-muted)">
 
-    <strong>Tip:</strong> Click any node to inspect contract, security &amp; failure modes. Scroll to zoom, drag to pan.
+    <strong>Tip:</strong> Click a box for a plain-language explanation and engineering details. Click <em>Show secondary</em> to reveal the dashed supporting links. Use Fit or drag to explore.
 
   </div>
 
@@ -1894,7 +1948,7 @@ body.presenting .pres-nav { display: flex; }
 
   <button class="btn" data-action="legend">Legend</button>
 
-  <button class="btn" data-action="clean-edges">Clean Lines</button>
+  <button class="btn" data-action="clean-edges" title="Show dashed supporting connections">Show secondary</button>
 
   <button class="btn" data-action="clear-spot">Clear</button>
 
@@ -1906,7 +1960,7 @@ body.presenting .pres-nav { display: flex; }
 
         </div>
 
-        <div id="hldDataPane" class="print-pane" style="display:none;flex:1;overflow-y:auto;padding:22px 28px 70px;">
+        <div id="hldDataPane" class="print-pane" role="tabpanel" aria-labelledby="hldDataTab" style="display:none;flex:1;overflow-y:auto;padding:22px 28px 70px;">
 
           <div class="container">
 
@@ -1938,7 +1992,7 @@ body.presenting .pres-nav { display: flex; }
 
                   <tr><td><strong>Azure Key Vault (HSM)</strong><br><span class="badge b-red">Zero-Secret</span></td><td>Client Jira/Confluence/Git PATs, OAuth client secrets, and EPAM DIAL API keys.</td><td>App logic, prompts, or plaintext SQL columns.</td><td>SQL &amp; agents only hold opaque handles (<code>kv://proj/env/sys</code>). 90-day rotation, 14-day expiry alert, and &lt;1 sec SQL kill-switch.</td></tr>
 
-                  <tr><td><strong>Azure Managed Redis</strong><br><span class="badge b-slate">Optional Phase 2</span></td><td>Optional cache-aside for read-heavy summaries, glossaries, or rate counters.</td><td>System-of-record state or permanent auth ALLOW decisions.</td><td>Start without Redis to avoid stale-cache bugs &amp; fixed cost; enable only if real SQL/RAG p95 latency breaches SLO.</td></tr>
+                  <tr><td><strong>Azure Managed Redis</strong><br><span class="badge b-slate">Deferred</span></td><td>Optional cache-aside for read-heavy, non-sensitive summaries or glossaries.</td><td>Workflow state, approvals, locks, secrets, or authorization ALLOW decisions.</td><td>Keep it out of Wave 1. Define numeric SQL/RAG p95 targets and a representative workload in the NFR baseline before load testing. Add Redis only if measurements miss that target because of repeat reads despite query/index tuning and a cost/benefit review approves it. Use bounded TTLs and version-based invalidation; prove stale-read and Redis-outage behavior before enabling.</td></tr>
 
                 </tbody>
 
@@ -1978,9 +2032,24 @@ body.presenting .pres-nav { display: flex; }
 
             </div>
 
+            <div class="sec-title"><span class="num">3</span> Artifact, Blob &amp; Search Consistency and Recovery</div>
 
+            <div class="callout info">
+              <strong>Plain-language rule:</strong> SQL decides whether an artifact exists and may be used; Blob holds its immutable bytes; Search is a rebuildable copy used only for approved knowledge. These stores update asynchronously, so the system never pretends that a cross-store write is one atomic transaction.
+            </div>
 
-            <div class="sec-title"><span class="num">3</span> Context Sharing &amp; Exact Formats Across Agents</div>
+            <div class="card accent-left">
+              <h3>One safe path for every artifact</h3>
+              <ol>
+                <li><strong>Write and verify:</strong> Store each new artifact as a versioned Blob object and calculate its SHA-256 checksum. Never overwrite an existing version.</li>
+                <li><strong>Register the version:</strong> In one Azure SQL transaction, add its <code>ArtifactVersions</code> metadata (Blob version, checksum, project, lifecycle state, and ACL) and a matching <code>OutboxEvents</code> row. SQL remains the authoritative record.</li>
+                <li><strong>Index only approved content:</strong> An idempotent worker consumes the outbox event and upserts Azure AI Search by stable artifact-version ID. It indexes only after SQL confirms <code>lifecycle_state = 'APPROVED'</code> and carries the same project/group ACL fields used by query-time filters.</li>
+                <li><strong>Recover instead of guessing:</strong> Retry transient failures with bounded backoff; send exhausted messages to a monitored dead-letter queue. Keep an hourly reconciliation job to compare SQL metadata, Blob versions/checksums, and Search documents, then safely re-register or re-index missing projections.</li>
+              </ol>
+              <p style="margin-bottom:0"><strong>Failure behavior:</strong> If a Blob is missing or its checksum differs, the artifact stays unavailable to agents and raises an alert. If Search is stale or down, SQL/Blob remain authoritative and indexing is replayed. Unmatched Blob objects are quarantined for review—not silently deleted, especially under WORM retention. The Data Platform owner maintains the reconciliation and replay runbook.</p>
+            </div>
+
+            <div class="sec-title"><span class="num">4</span> Context Sharing &amp; Exact Formats Across Agents</div>
 
             <div class="callout info">
 
@@ -3343,9 +3412,40 @@ body.presenting .pres-nav { display: flex; }
 
           </div>
 
+          <div class="sec-title"><span class="num">3</span> Human Gate Ownership &amp; Response Targets</div>
+
+          <p>These are recommended launch defaults, measured in the project’s agreed business hours and time zone. The clock starts only when the gate has its complete evidence package.</p>
+
+          <div class="tbl-wrap">
+
+            <table>
+
+              <thead><tr><th>Gate</th><th>Accountable approver</th><th>Decision target</th><th>What happens if it is missed</th></tr></thead>
+
+              <tbody>
+
+                <tr><td><strong>G1 · Requirements</strong></td><td>Product Owner</td><td>1 business day</td><td>Reminder at halfway; then escalate to the named delegate. Keep the run waiting until an explicit decision.</td></tr>
+
+                <tr><td><strong>G2 · Architecture</strong></td><td>Solution Architect; include required domain reviewers</td><td>1 business day</td><td>Reminder at halfway; then escalate to the architecture delegate. Do not start contract-dependent work as approved until the gate is signed.</td></tr>
+
+                <tr><td><strong>G3 · Staging</strong></td><td>Tech Lead or designated senior reviewer who did not author the change</td><td>4 business hours</td><td>Escalate to the backup reviewer; the PR remains unmerged and the workflow stays at G3.</td></tr>
+
+                <tr><td><strong>G4 · Release</strong></td><td>Release Manager</td><td>4 business hours</td><td>Escalate to the release delegate; do not promote the Staging SHA to Main without an explicit G4 decision.</td></tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <div class="callout warn">
+
+            Assign a named primary and backup approver group for every gate before production. Approvers may approve, reject with a reason, or defer with an owner and due time. A timeout is never an approval; Durable Functions preserves the wait, emits an overdue alert, and records the escalation. Track gate wait time and overdue count so the targets can be adjusted from real delivery data without weakening the approval controls.
+
+          </div>
 
 
-          <div class="sec-title"><span class="num">3</span> End-to-End Request Sequence Diagram (Click Any Actor Header)</div>
+          <div class="sec-title"><span class="num">4</span> End-to-End Request Sequence Diagram (Click Any Actor Header)</div>
 
           <div class="card" style="padding:10px;overflow-x:auto;"><svg id="svg-seq" style="width:100%;height:auto;display:block;" width="1360" height="716" viewBox="0 0 1360 716" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)">
 
@@ -3489,7 +3589,7 @@ body.presenting .pres-nav { display: flex; }
 
 <rect x="246.0" y="244" width="218.0" height="15" rx="4" class="edge-pill"/>
 
-<text x="355.0" y="254.6" text-anchor="middle" class="t-tiny" fill="#4338ca">5. Open SSE /events?Last-Event-ID=0</text>
+<text x="355.0" y="254.6" text-anchor="middle" class="t-tiny" fill="#4338ca">5. Fetch SSE + Entra bearer + Last-Event-ID</text>
 
 <line x1="635" y1="302" x2="830" y2="302" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-t-seq)"/>
 
@@ -3555,7 +3655,7 @@ body.presenting .pres-nav { display: flex; }
 
 
 
-          <div class="sec-title"><span class="num">4</span> All 8 Bounded Feedback Loops (L0–L7)</div>
+          <div class="sec-title"><span class="num">5</span> All 8 Bounded Feedback Loops (L0–L7)</div>
 
           <div class="g2" id="loopsGrid"></div>
 
@@ -4221,6 +4321,15 @@ body.presenting .pres-nav { display: flex; }
 
           </div>
 
+          <div class="sec-title" style="margin-top:0">Planning Strengths &amp; Accepted Trade-offs</div>
+
+          <div class="g2">
+
+            <div class="card teal-left"><h3>Why this architecture is strong</h3><p>Durable Functions gives each workflow one recoverable owner; SQL audit/outbox records decisions; the three factories separate specialist work; bounded repair loops, isolated checks, and SHA-pinned human gates protect releases.</p></div>
+
+            <div class="card amber-left"><h3>Costs we accept—and how we contain them</h3><p>Independent services add deployment/on-call work; DIAL is a required external dependency; Blob and Search update asynchronously; human gates add wait time. Named service owners, one gateway, a reconciliation runbook, fail-closed provider handling, and response targets make those costs visible and manageable. Redis and Windows remain gated capabilities, not assumed Wave 1 dependencies.</p></div>
+
+          </div>
 
 
           <div class="sec-title" style="margin-top:0"><span class="num">1</span> Complete Locked Technology Stack</div>
@@ -4312,15 +4421,89 @@ body.presenting .pres-nav { display: flex; }
 
 
 
-          <div class="sec-title"><span class="num">3</span> Interactive 8-Stack Cartridge Explorer (Wave 1 → Wave 3)</div>
+          <div class="sec-title"><span class="num">3</span> Service Ownership &amp; Operational Readiness</div>
+
+          <p>These are accountable <em>roles</em>, not assumed team names. Before production, assign a named primary and backup for each role and publish their alert route and runbook.</p>
+
+          <div class="tbl-wrap">
+
+            <table>
+
+              <thead><tr><th>Service boundary</th><th>Accountable owner</th><th>Owns day-to-day operations</th></tr></thead>
+
+              <tbody>
+
+                <tr><td>Portal, API, Durable Functions, Service Bus, APIM, and SSE</td><td>Platform Engineering service owner</td><td>Deployment and rollback; Entra/API policy; workflow health and stuck runs; queue age; SSE availability; shared dashboards and incident coordination.</td></tr>
+
+                <tr><td>Requirements Factory</td><td>Requirements Factory service owner</td><td>Service image, agent/prompt versions, contract compatibility, health checks, factory-specific alerts, release notes, and recovery runbook.</td></tr>
+
+                <tr><td>SDLC Build Factory</td><td>SDLC Factory service owner</td><td>Service image, build/cartridge behavior, agent/prompt versions, contract compatibility, sandbox checks, alerts, and rollback/runbook.</td></tr>
+
+                <tr><td>STLC Test Factory</td><td>STLC Factory service owner</td><td>Service image, locked test behavior, agent/prompt versions, contract compatibility, runner health, alerts, and rollback/runbook.</td></tr>
+
+                <tr><td>SQL, Blob, AI Search, and optional Redis</td><td>Data Platform service owner</td><td>Backup/restore, access policies, WORM/versioning, index backlog and reconciliation, dead-letter replay, data recovery, and store-specific alerts.</td></tr>
+
+                <tr><td>Model Router and EPAM DIAL / COMPASS integration</td><td>AI Platform Integration owner</td><td>Approved model list, quotas, usage/cost monitoring, DIAL support escalation, provider-dependency runbook, and capacity-related workflow recovery.</td></tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <div class="callout info">
+
+            <strong>Shared operating standard:</strong> Every service emits a correlation ID and structured health/latency/error telemetry. The common operations view tracks API errors/latency, stuck workflows and oldest queue age, factory failures, DIAL latency/429/5xx/quota and cost, gate wait age, plus Blob/Search reconciliation and dead-letter backlog. Each independent deployment has health checks, contract/version checks, a rollback path, and an owner-routed alert. Keep the recommended modular monorepo and path-filtered pipelines to reduce coordination cost without merging runtime boundaries.
+
+          </div>
+
+
+
+          <div class="sec-title"><span class="num">4</span> Model Availability, Gateway &amp; Browser Stream Decisions</div>
+
+          <div class="g2">
+
+            <div class="card purple-left">
+
+              <h3>EPAM DIAL / COMPASS: required boundary, no silent fallback</h3>
+
+              <p>All agent model calls stay behind the approved Model Router and DIAL / COMPASS; agents never call a model provider directly. Before production, the AI Platform Integration owner records the environment’s DIAL availability/SLO, maintenance notice path, approved model/tier list, per-environment quota and reset behavior, and named support/escalation route. These tenant-specific values are a production-readiness gate: if quota, support, or availability commitments are missing, do not release. Alert on latency, errors, 429/quota pressure, and spend.</p>
+
+              <p style="margin-bottom:0"><strong>When DIAL is unavailable or quota is exhausted:</strong> honor provider retry guidance with bounded backoff and a circuit breaker, preserve the Durable checkpoint, show an explicit paused/waiting status, and notify the service owner. Resume only through the same approved DIAL boundary after capacity recovers. No direct-provider failover, unapproved model substitution, or fail-open execution is allowed; if recovery exceeds the configured operational window, escalate for a human decision rather than dropping or silently rerouting work.</p>
+
+            </div>
+
+            <div class="card accent-left">
+
+              <h3>Azure API Management + fetch-based SSE</h3>
+
+              <p><strong>Gateway decision:</strong> Azure API Management (APIM) is the default and sole gateway because the baseline is Azure-hosted and uses Entra ID. If an enterprise mandate requires MuleSoft, record an ADR and replace APIM—do not chain both. The replacement must pass the same identity, rate-limit, and streaming acceptance checks.</p>
+
+              <p><strong>Browser decision:</strong> Next.js uses a fetch-based SSE reader with a short-lived Entra access token in the <code>Authorization</code> header; native <code>EventSource</code> cannot attach that header. Do not put bearer tokens in URLs. Use the read-only project scope, allow only the portal origin and required <code>Authorization</code>/<code>Last-Event-ID</code> headers in CORS, and reconnect with the last received event ID after token refresh/network recovery.</p>
+
+              <p style="margin-bottom:0"><strong>Integration gate:</strong> APIM validates the JWT and preserves <code>text/event-stream</code> without buffering. Keep the existing 20-second heartbeat and set the stream idle timeout above the heartbeat plus network margin; verify heartbeat, token expiry/refresh, disconnect, replay, and authorization end-to-end through APIM before release. The MuleSoft stack cartridge remains available for client-project integrations; it is not a second platform gateway.</p>
+
+            </div>
+
+          </div>
+
+
+
+          <div class="sec-title"><span class="num">5</span> Interactive 8-Stack Cartridge Explorer (Wave 1 → Wave 3)</div>
 
           <div class="cart-grid" id="cartGrid"></div>
 
           <div class="card" id="cartDetail"></div>
 
+          <div class="callout warn">
+
+            <strong>Windows support is a later-wave capability, not a Wave 1 promise.</strong> Wave 1 uses Linux containers. The Wave 3 Windows VM runner is scoped to the D365/X++ cartridge; enable it only after an approved, patched image; isolated networking and Key Vault secret injection; representative build/test/security checks; telemetry; and rebuild/rollback runbooks pass on the pinned image. Validate licensing, concurrency, startup time, and operational ownership before committing the date. If a Windows prerequisite fails, stop and escalate—never fall back silently to Linux.
+
+          </div>
 
 
-          <div class="sec-title"><span class="num">4</span> 9 Core Architecture Decision Records (Pros &amp; Cons)</div>
+
+          <div class="sec-title"><span class="num">6</span> 9 Core Architecture Decision Records (Pros &amp; Cons)</div>
 
           <div id="adrList"></div>
 
@@ -4396,9 +4579,9 @@ body.presenting .pres-nav { display: flex; }
 
         <div>
 
-          <span class="insp-tag" id="inspTag">NODE</span>
+          <span class="insp-tag" id="inspTag">COMPONENT GUIDE</span>
 
-          <h3 class="insp-title" id="inspTitle">Select any diagram node</h3>
+          <h3 class="insp-title" id="inspTitle">Choose a box to see its explanation</h3>
 
         </div>
 
@@ -4411,17 +4594,17 @@ body.presenting .pres-nav { display: flex; }
 
       <div class="insp-tabs">
 
-        <button class="insp-tab active" data-itab="overview">Overview</button>
+        <button class="insp-tab active" data-itab="overview">Plain explanation</button>
 
-        <button class="insp-tab" data-itab="contract">Contract &amp; Sec</button>
+        <button class="insp-tab" data-itab="contract">Engineering details</button>
 
-        <button class="insp-tab" data-itab="fail">Failure Modes</button>
+        <button class="insp-tab" data-itab="fail">Failure &amp; recovery</button>
 
       </div>
 
       <div class="insp-body" id="inspBody">
 
-        <p style="color:var(--text-muted)">Click any node in HLD, Factories, Sequence, or Guardrails diagrams to inspect its contract, trust boundary, and failure fallback.</p>
+        <p style="color:var(--text-muted)">Choose a box in a diagram to see what it does in plain words, then open the engineering and recovery details when you need them.</p>
 
       </div>
 
@@ -4510,15 +4693,164 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
 
   const DATA = window.__PLAN_DATA__;
   DATA.NODE_DATA['hld-api'][1] = 'Backend API · Python FastAPI';
-  DATA.NODE_DATA['hld-api'][2] = 'Selected runtime from the locked stack. Handles REST, authorization, uploads, SSE, and the transactional outbox.';
+  DATA.NODE_DATA['hld-api'][2] = 'Selected runtime from the locked stack. Handles REST, authorization, uploads, fetch-based SSE, and the transactional outbox.';
   DATA.NODE_DATA['hld-api'][5] = 'The SQL outbox supports reliable event delivery; the Durable Functions consumer must deduplicate by event/run ID before starting work.';
-  DATA.NODE_DATA['hld-apim'][1] = 'API Gateway (APIM or MuleSoft)';
-  DATA.NODE_DATA['hld-apim'][2] = 'Protected front door for REST and SSE traffic. The plan leaves APIM versus MuleSoft as a deployment choice; select one gateway for the target environment.';
-  DATA.NODE_DATA['hld-apim'][3] = 'Validates incoming identity, applies TLS/WAF/rate limits, then proxies allowed REST and SSE traffic to the Backend API.';
+  DATA.NODE_DATA['hld-apim'][1] = 'Azure API Management (APIM)';
+  DATA.NODE_DATA['hld-apim'][2] = 'The selected Azure-native gateway for REST and live status streams. Use MuleSoft only as a documented replacement when enterprise policy requires it; do not chain both gateways.';
+  DATA.NODE_DATA['hld-apim'][3] = 'Validates Entra tokens, applies TLS/WAF/rate limits, then routes allowed REST and streaming traffic to the Backend API.';
+  DATA.NODE_DATA['hld-apim'][4] = 'Validates the Entra JWT and project scope. CORS allows only the portal origin and required Authorization/Last-Event-ID headers; bearer tokens never appear in URLs.';
+  DATA.NODE_DATA['hld-apim'][5] = 'Rejected identity/policy returns 401/403. A buffering or timeout configuration that breaks SSE blocks release; do not bypass the gateway.';
+  DATA.NODE_DATA['hld-sse'][2] = 'One-way live status feed. The browser uses fetch-based SSE so it can send an Entra bearer token in an Authorization header.';
+  DATA.NODE_DATA['hld-sse'][3] = 'text/event-stream with monotonic seq_no from SQL OutboxEvents, a 20-second heartbeat, and Last-Event-ID replay.';
+  DATA.NODE_DATA['hld-sse'][4] = 'APIM validates Entra JWT + project.read. CORS is limited to the portal origin and required headers; tokens are never put in the URL.';
+  DATA.NODE_DATA['hld-sse'][5] = 'On disconnect, reconnect from Last-Event-ID with bounded backoff and token refresh. If refresh fails, require sign-in; events remain recoverable from the SQL outbox.';
+  DATA.NODE_DATA['hld-dial'][2] = 'Mandatory and exclusive LLM boundary: the Model Router sends every agent model request through EPAM DIAL / COMPASS.';
+  DATA.NODE_DATA['hld-dial'][3] = 'Approved model/tier request returns a normalized response plus usage and quota metadata to the requesting factory.';
+  DATA.NODE_DATA['hld-dial'][5] = 'On outage or quota exhaustion, apply bounded retries, pause the durable workflow, preserve its checkpoint, and alert the owner. Never fail over to an unapproved provider; resume only through DIAL after recovery.';
+  DATA.NODE_DATA['hld-redis'][5] = 'Disabled in Wave 1. Consider only after a measured SQL/RAG p95 miss caused by repeat reads; use TTL/version invalidation and bypass cache on failure. Never cache workflow state or authorization decisions.';
+  DATA.NODE_DATA['hld-hf'][5] = 'Wave 3 Windows VM support is gated on a pinned secure image and representative build/test/security acceptance. If it fails, stop and escalate; do not silently use Linux.';
   DATA.NODE_DATA['req-g1'][2] = 'After G1, D1 and T1 can start. T2 uses T1’s risk strategy, then adds the final G2 API/data contracts before finalizing cases.';
   DATA.NODE_DATA['stlc-in1'][2] = 'Starts T1 from the approved G1 stories and ImpactMap. T2 builds on T1’s strategy; G2 supplies final API/data contracts before test cases are locked.';
+  const HLD_NODE_COPY = {
+    'hld-ui': ['People-facing portal', 'Submit requests, review changes, and follow progress.'],
+    'hld-entra': ['Sign-in & project access', 'Confirms who someone is and which project they may use.'],
+    'hld-gates': ['Human review points', 'People approve the work at four defined checkpoints.'],
+    'hld-cline': ['Developer workspace tool', 'Human developers use an approved local coding assistant.'],
+    'hld-admin': ['Operations & cost view', 'Monitor usage, budgets, and emergency stop controls.'],
+    'hld-apim': ['Protected entry point', 'Checks and routes requests between the portal and platform.'],
+    'hld-api': ['Platform request handler', 'Checks requests, records them, and starts the workflow.'],
+    'hld-orch': ['Workflow coordinator', 'Tracks each step, waits for approvals, and manages retries.'],
+    'hld-sb': ['Background task queue', 'Runs non-urgent work such as alerts and search updates.'],
+    'hld-sse': ['Live progress updates', 'Sends saved workflow status back to the portal.'],
+    'hld-guard': ['Input safety checks', 'Screens documents and context before agents use them.'],
+    'hld-kv': ['Secret store', 'Keeps passwords and keys out of code and agent prompts.'],
+    'hld-broker': ['Controlled tool access', 'Allows each agent only the approved actions and credentials.'],
+    'hld-policy': ['Limits & stop controls', 'Stops work when security, test, or budget rules are breached.'],
+    'hld-f1': ['Clarify the request', 'Turn source documents into checked, traceable requirements.', [
+      'Clean source material and identify needs',
+      'Create linked stories and testable checks',
+      'Independent review · at most 2 retries'
+    ]],
+    'hld-f2': ['Design & build the change', 'Create the approved design, code change, and unit tests.', [
+      'D1 designs APIs and data changes → G2',
+      'D2 changes code · D3 adds unit tests',
+      'Automated checks → D4 review → G3 Staging'
+    ]],
+    'hld-f3': ['Test & report on Staging', 'Run the approved tests and prepare release evidence.', [
+      'T1 plans after G1 · T2 uses G2 contracts',
+      'Locked tests run against Staging',
+      'Confirmed app bug → D2 (max 3) · G4 releases'
+    ]],
+    'hld-router': ['Choose an approved AI model', 'Routes agent requests to a permitted model and applies limits.'],
+    'hld-dial': ['Enterprise AI gateway', 'Routes every agent model request through EPAM DIAL / COMPASS.'],
+    'hld-sql': ['Workflow & audit records', 'Stores run status, approvals, trace links, and costs.'],
+    'hld-blob': ['Files & release evidence', 'Stores versioned documents, code changes, and test results.'],
+    'hld-search': ['Approved project knowledge', 'Finds project information the user is allowed to see.'],
+    'hld-redis': ['Optional speed-up cache', 'Can speed up repeat reads; it never owns the source of truth.'],
+    'hld-audit': ['Append-only audit trail', 'Keeps a history of important actions and decisions.'],
+    'hld-ext': ['Connected client systems', 'Connects to tools such as Jira, Confluence, Git, and Azure DevOps.'],
+    'hld-docker': ['Isolated check environments', 'Runs build and browser tests with restricted access.'],
+    'hld-otel': ['Monitoring & work tracing', 'Shows service health and follows a request across components.'],
+    'hld-eval': ['AI quality checks', 'Tests prompt changes against fixed examples before release.'],
+    'hld-git': ['Build & release pipeline', 'Builds, checks, and deploys each service independently.'],
+    'hld-hf': ['Project-specific build rules', 'Applies each supported stack’s build, test, and prompt rules.']
+  };
+  const HLD_SIMPLE_CONNECTION = {
+    'hld-ui': 'People start here; sign-in is checked separately, requests go to the platform API, and progress returns to the portal.',
+    'hld-entra': 'Confirms identity and project access before the platform accepts work.',
+    'hld-gates': 'The workflow pauses for the responsible person to approve or reject the next step.',
+    'hld-cline': 'Human developers may use it locally; it is separate from the platform’s hosted agent teams.',
+    'hld-admin': 'Operators use this view to monitor usage and apply budget or stop controls.',
+    'hld-apim': 'One selected gateway checks and routes allowed portal traffic to the backend API.',
+    'hld-api': 'The API records an authorized request and starts the workflow coordinator.',
+    'hld-orch': 'The coordinator sends work to the specialist factories and waits for results or human approvals.',
+    'hld-sb': 'The platform sends non-urgent side work here so alerts and re-indexing do not block the main workflow.',
+    'hld-sse': 'Saved status changes travel back to the portal; this channel reports progress rather than accepting commands.',
+    'hld-guard': 'Documents and retrieved information are checked before factories use them; the broker separately limits actions.',
+    'hld-kv': 'The broker retrieves an approved credential when needed; secrets are not placed in agent prompts.',
+    'hld-broker': 'Factory agents request tools through this control point instead of connecting directly to client systems.',
+    'hld-policy': 'The coordinator and tools check these limits during work; a breached limit blocks or stops the run.',
+    'hld-f1': 'Protected source material becomes traceable requirements, which go to the Product Owner for G1 review.',
+    'hld-f2': 'Approved requirements become a design; after G2, the agreed contracts guide coding and QA.',
+    'hld-f3': 'The approved Staging version is tested; confirmed application bugs can return to development, and results go to G4.',
+    'hld-router': 'Agents send model requests here; approved requests continue to the enterprise AI gateway.',
+    'hld-dial': 'Returns approved model responses to the router; it does not own workflow progress or approvals.',
+    'hld-sql': 'The API and workflow services use this as the authoritative home for run state and audit records.',
+    'hld-blob': 'Services place versioned source files and generated evidence here, then refer to them by stored identifiers.',
+    'hld-search': 'Factories retrieve approved project information through access filters rather than searching every document.',
+    'hld-redis': 'Services may use it to speed up repeat reads; SQL remains the source of truth.',
+    'hld-audit': 'Important decisions and actions are recorded as append-only evidence for later review.',
+    'hld-ext': 'Project documents and approved tool actions connect to client systems through the controlled platform path.',
+    'hld-docker': 'Build and browser checks run in isolated environments; their results feed the review and release process.',
+    'hld-otel': 'Services emit correlated traces and health signals so operators can follow one request across the platform.',
+    'hld-eval': 'Prompt and retrieval changes are checked against fixed examples before they are accepted.',
+    'hld-git': 'Source changes trigger the independent checks and deployment pipelines for each service.',
+    'hld-hf': 'Build and test pipelines use these adapters to apply the selected project stack’s rules.'
+  };
+  const HLD_NODE_LABEL_COPY = {
+    'hld-entra': ['Sign-in & project access', 'Checks identity and project access.'],
+    'hld-cline': ['Developer workspace tool', 'Approved local coding help.'],
+    'hld-admin': ['Operations & cost view', 'Costs, health & stop controls.'],
+    'hld-apim': ['Protected entry point', 'Checks and routes portal requests.'],
+    'hld-sb': ['Background task queue', 'Runs alerts and search updates.'],
+    'hld-sse': ['Live progress updates', 'Streams live status to portal.'],
+    'hld-kv': ['Secret store', 'Keeps secrets out of code and prompts.'],
+    'hld-sql': ['Workflow & audit records', 'Stores workflow and audit records.'],
+    'hld-blob': ['Files & release evidence', 'Stores files and release evidence.'],
+    'hld-search': ['Approved project knowledge', 'Finds approved project knowledge.'],
+    'hld-redis': ['Optional cache', 'Speeds repeat reads.'],
+    'hld-audit': ['Audit trail', 'Records key decisions.'],
+    'hld-ext': ['Client systems', 'Connects project tools.'],
+    'hld-docker': ['Isolated test runs', 'Runs isolated checks.']
+  };
+  function setHldLabelMode(mode) {
+    const svg = $('#svg-hld');
+    if (!svg) return;
+    svg.dataset.labelMode = mode;
+    $$('#svg-hld .node').forEach(node => {
+      const copy = HLD_NODE_COPY[node.dataset.id];
+      if (!copy) return;
+      const labelCopy = HLD_NODE_LABEL_COPY[node.dataset.id] || copy;
+      const title = node.querySelector('.t-title');
+      const subtitle = node.querySelector('.t-sub');
+      if (title && !title.hasAttribute('data-technical-text')) title.setAttribute('data-technical-text', title.textContent);
+      if (subtitle && !subtitle.hasAttribute('data-technical-text')) subtitle.setAttribute('data-technical-text', subtitle.textContent);
+      if (title) title.textContent = mode === 'plain' ? labelCopy[0] : title.getAttribute('data-technical-text');
+      if (subtitle) subtitle.textContent = mode === 'plain' ? labelCopy[1] : subtitle.getAttribute('data-technical-text');
+      const lines = [...node.querySelectorAll('.t-line')];
+      lines.forEach((line, index) => {
+        if (!line.hasAttribute('data-technical-text')) line.setAttribute('data-technical-text', line.textContent);
+        if (mode === 'plain' && copy[2] && copy[2][index]) line.textContent = copy[2][index];
+        else line.textContent = line.getAttribute('data-technical-text');
+      });
+      const chip = node.querySelector('.t-chip');
+      if (chip && chip.previousElementSibling?.tagName.toLowerCase() === 'rect') chip.previousElementSibling.classList.add('hld-chip-bg');
+      node.setAttribute('aria-label', `${copy[0]}. ${copy[1]} Click for engineering details.`);
+    });
+    const handoffLabels = [
+      'Approved requirements -> G1 review',
+      'Isolated code checks -> G3 Staging',
+      'Staging tests -> G4 release decision'
+    ];
+    $$('#svg-hld .hld-handoff-label').forEach((label, index) => {
+      if (!label.hasAttribute('data-technical-text')) label.setAttribute('data-technical-text', label.textContent);
+      label.textContent = mode === 'plain' ? handoffLabels[index] : label.getAttribute('data-technical-text');
+    });
+    const defectLabel = $('#svg-hld .t-edge');
+    if (defectLabel) {
+      if (!defectLabel.hasAttribute('data-technical-text')) defectLabel.setAttribute('data-technical-text', defectLabel.textContent);
+      defectLabel.textContent = mode === 'plain'
+        ? 'Confirmed product bug -> build team (max 3 fixes; tests remain locked)'
+        : defectLabel.getAttribute('data-technical-text');
+    }
+    $$('#hldLabelSwitch [data-hld-label-mode]').forEach(button => {
+      const active = button.dataset.hldLabelMode === mode;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
   DATA.QA.forEach(item => {
-    if (typeof item[2] === 'string') item[2] = item[2].replace(/\\(?=\/[a-z][a-z0-9]*>)/gi, '');
+    if (typeof item[2] === 'string')     item[2] = item[2].replace(/\\(?=\/[a-z][a-z0-9]*>)/gi, '');
   });
   const replaceQAAnswer = (question, answer) => {
     const item = DATA.QA.find(entry => entry[1] === question);
@@ -4531,7 +4863,7 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
   );
   replaceQAAnswer(
     'When do we use Durable Functions vs Service Bus vs SSE?',
-    "<p><strong>Durable Functions</strong> owns workflow sequencing, retries, loop caps, and G1–G4 human waits. <strong>Service Bus</strong> carries decoupled side-effects such as alerts and re-indexing. <strong>SSE</strong> is a one-way channel that pushes live status/cost updates to Next.js and replays from <code>Last-Event-ID</code>. Choose cookie/BFF or fetch-based streaming for browser authorization: native <code>EventSource</code> cannot attach arbitrary bearer headers. Configure the gateway to preserve the heartbeat and stream.</p>"
+    "<p><strong>Durable Functions</strong> owns workflow sequencing, retries, loop caps, and G1–G4 human waits. <strong>Service Bus</strong> carries decoupled side-effects such as alerts and re-indexing. <strong>SSE</strong> is a one-way channel for live status/cost updates; the portal uses fetch-based streaming with an Entra bearer token because native <code>EventSource</code> cannot attach arbitrary authorization headers. Reconnects send <code>Last-Event-ID</code>; Azure API Management validates the token and must preserve the heartbeat and stream without buffering.</p>"
   );
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -4540,6 +4872,10 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
+  setHldLabelMode('plain');
+  $$('#hldLabelSwitch [data-hld-label-mode]').forEach(button => {
+    button.addEventListener('click', () => setHldLabelMode(button.dataset.hldLabelMode));
+  });
 
 
   const STORE = {
@@ -4620,7 +4956,7 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
 
     const c = activeCanvasFor(pid);
 
-    if (c) setTimeout(() => c.fit(), 40);
+    if (c && (pid !== 'hld' || $('#hldTabs [data-htab="diagram"]').classList.contains('active'))) setTimeout(() => c.fit(), 40);
 
     updatePresLabel();
 
@@ -4738,7 +5074,7 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
 
     const [tag, title, desc, contract, sec, fail] = d;
 
-    $('#inspTag').textContent = tag;
+    $('#inspTag').textContent = id.startsWith('hld-') ? 'ARCHITECTURE COMPONENT' : tag;
 
     $('#inspTitle').textContent = title;
 
@@ -4746,31 +5082,37 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
 
     if (inspTab === 'overview') {
 
-      b.innerHTML = `<div class="insp-sec"><h4>Purpose &amp; Role</h4><p>${esc(desc)}</p></div>
-
-        <div class="insp-sec"><h4>Node ID</h4><p><code class="mono">${esc(id)}</code></p></div>
-
-        <div class="insp-sec"><h4>Quick Jump</h4>
-
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-
-            <button class="btn" data-jump="workflow">Run Live Workflow</button>
-
-            <button class="btn" data-jump="security">Guardrails</button>
-
-            <button class="btn" data-jump="qa">Q&amp;A Hub</button>
-
-          </div></div>`;
+      if (id.startsWith('hld-')) {
+        const simpleCopy = HLD_NODE_COPY[id];
+        const flowStep = ARCHITECTURE_WALKTHROUGH.find(step => step.node === id);
+        const simpleDescription = simpleCopy ? simpleCopy[1] : desc;
+        b.innerHTML = `<div class="insp-sec"><h4>In plain words</h4><p>${esc(simpleDescription)}</p></div>
+          <div class="insp-sec"><h4>How it fits</h4><p>${esc(HLD_SIMPLE_CONNECTION[id] || flowStep?.connectionPlain || 'See the connected boxes and arrows in the component map.')}</p></div>
+          ${flowStep ? `
+            <div class="insp-sec"><h4>What comes in</h4><p>${esc(flowStep.simpleInput)}</p></div>
+            <div class="insp-sec"><h4>What it hands off</h4><p>${esc(flowStep.simpleOutput)}</p></div>` :
+            `<div class="insp-sec"><h4>Engineering role</h4><p>${esc(desc)}</p></div>`}
+          <p class="insp-hint">Open <strong>Engineering details</strong> for interfaces and safeguards, or <strong>Failure &amp; recovery</strong> for what happens when this part cannot complete its work.</p>`;
+      } else {
+        b.innerHTML = `<div class="insp-sec"><h4>Purpose &amp; Role</h4><p>${esc(desc)}</p></div>
+          <div class="insp-sec"><h4>Node ID</h4><p><code class="mono">${esc(id)}</code></p></div>
+          <div class="insp-sec"><h4>Quick Jump</h4>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn" data-jump="workflow">Run Live Workflow</button>
+              <button class="btn" data-jump="security">Guardrails</button>
+              <button class="btn" data-jump="qa">Q&amp;A Hub</button>
+            </div></div>`;
+      }
 
     } else if (inspTab === 'contract') {
 
-      b.innerHTML = `<div class="insp-sec"><h4>I/O &amp; Interface Contract</h4><p>${esc(contract)}</p></div>
+      b.innerHTML = `<div class="insp-sec"><h4>Inputs, outputs &amp; interface</h4><p>${esc(contract)}</p></div>
 
         <div class="insp-sec"><h4>Security &amp; Trust Boundary</h4><p>${esc(sec)}</p></div>`;
 
     } else {
 
-      b.innerHTML = `<div class="insp-sec"><h4>Failure Modes &amp; Fallback</h4><p>${esc(fail)}</p></div>
+      b.innerHTML = `<div class="insp-sec"><h4>Failure modes &amp; recovery</h4><p>${esc(fail)}</p></div>
 
         <div class="insp-sec"><h4>Related Controls</h4><p>Verify loop limits on <strong>Workflow &amp; Feedback Control</strong> and sandbox/broker controls on <strong>Security &amp; Guardrails</strong>.</p></div>`;
 
@@ -4809,6 +5151,10 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
         cleanLinesButton.classList.add('active');
 
         cleanLinesButton.setAttribute('aria-pressed', 'true');
+        if (shellId === 'shell-hld') {
+          cleanLinesButton.textContent = 'Show secondary';
+          cleanLinesButton.title = 'Show dashed supporting connections';
+        }
 
       }
 
@@ -5093,7 +5439,10 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
 
         node.setAttribute('aria-pressed', String(node.classList.contains('selected')));
 
-        const label = node.querySelector('.t-title')?.textContent?.trim() || node.dataset.id;
+        const simpleCopy = HLD_NODE_COPY[node.dataset.id];
+        const label = simpleCopy
+          ? `${simpleCopy[0]}. ${simpleCopy[1]} Click for engineering details.`
+          : node.querySelector('.t-title')?.textContent?.trim() || node.dataset.id;
 
         node.setAttribute('aria-label', label);
 
@@ -5192,6 +5541,10 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
           b.classList.toggle('active', enabled);
 
           b.setAttribute('aria-pressed', String(enabled));
+          if (this.shell.id === 'shell-hld') {
+            b.textContent = enabled ? 'Show secondary' : 'Hide secondary';
+            b.title = enabled ? 'Show dashed supporting connections' : 'Hide dashed supporting connections';
+          }
 
         }
 
@@ -5300,11 +5653,18 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
 
     const t = btn.dataset.htab;
 
-    $$('#hldTabs .pill-tab').forEach(b => b.classList.toggle('active', b === btn));
+    $$('#hldTabs .pill-tab').forEach(b => {
+      const active = b === btn;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
 
     $('#shell-hld').style.display = t === 'diagram' ? 'block' : 'none';
-
     $('#hldDataPane').style.display = t === 'data' ? 'block' : 'none';
+    $('#hldTabHint').textContent = t === 'diagram'
+      ? 'Layers group responsibilities, not time order; 4B and 5B support the system. Switch labels or select a box for technical details.'
+      : 'Explore what each store owns, how records stay consistent, and how agents share approved context.';
+    if (t !== 'diagram') inspector.classList.add('closed');
 
     if (t === 'diagram') setTimeout(() => cHld.fit(), 30);
 
@@ -5898,7 +6258,7 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
 
     { page:'overview', txt:'1/7 · Project Overview: A-to-Z executive blueprint, core design principles, and finalized architecture baseline.' },
 
-    { page:'hld', txt:'2/7 · System Architecture & Data: interactive 6-layer diagram + clear explanation of database maintenance, context sharing & formats.' },
+    { page:'hld', txt:'2/7 · System Architecture & Data: five-step plain-language overview, interactive component map, and detailed data/context ownership.' },
 
     { page:'factories', txt:'3/7 · 3 Factories & 12 AI Agents: explore Req, SDLC, and STLC canvases plus every agent role, tool allowlist & hard lock.' },
 
@@ -5973,8 +6333,8 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
       simpleInput: 'An authenticated request from the portal.',
       simpleOutput: 'A request safely forwarded to the platform API.',
       connectionPlain: 'Portal → one configured gateway → backend API. The gateway protects the path and applies traffic limits.',
-      connectionTech: 'The plan leaves Azure API Management versus MuleSoft as a deployment choice. Select one gateway; do not imply both are deployed in series.',
-      action: 'The selected gateway terminates TLS, applies WAF/rate limits and validates the incoming token before proxying REST and SSE traffic to FastAPI.',
+      connectionTech: 'Azure API Management (APIM) is the baseline and sole gateway. Replace it with MuleSoft only under a documented enterprise mandate; never chain both.',
+      action: 'APIM terminates TLS, applies WAF/rate limits, validates the Entra token, and proxies REST and fetch-based SSE traffic to FastAPI.',
       input: 'Authenticated REST request or SSE subscription, project identity, and gateway policy.',
       output: 'Allowed traffic routed to the backend, or a clear rejection such as 401/403/429.'
     },
@@ -5997,10 +6357,10 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
       simpleInput: 'Saved workflow and usage updates.',
       simpleOutput: 'Live status in the portal, with reconnect after a network interruption.',
       connectionPlain: 'Workflow events are saved, then streamed to the portal. The portal uses REST to make changes and SSE only to receive updates.',
-      connectionTech: 'SQL Outbox event → authenticated SSE endpoint → gateway → browser. Events carry increasing IDs so Last-Event-ID can replay after reconnect.',
-      action: 'The backend streams Outbox events as text/event-stream with a heartbeat. The browser reconnects from its last received event ID.',
+      connectionTech: 'SQL Outbox event → APIM-protected SSE endpoint → fetch stream with Entra bearer → browser. Events carry increasing IDs for Last-Event-ID replay.',
+      action: 'The backend streams Outbox events as text/event-stream with a heartbeat. The fetch client sends an Entra token in Authorization and reconnects with Last-Event-ID.',
       input: 'Valid project.read identity, Outbox sequence number, and workflow status/cost events.',
-      output: 'Ordered status events to the portal and replay from Last-Event-ID after reconnect. Choose cookie/BFF or fetch-based streaming for browser auth; native EventSource cannot set arbitrary bearer headers.'
+      output: 'Ordered status events replay from Last-Event-ID after reconnect. The fetch client sends bearer auth in a header; access tokens never appear in URLs.'
     },
     {
       title: 'Protect information before AI reasoning',
@@ -6161,7 +6521,7 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
       $('#walkthroughProgress').textContent = `Step ${guidedIndex + 1} of ${total}`;
       $('#walkthroughPlain').innerHTML = `
         <p class="walkthrough-summary">${esc(step.plain)}</p>
-        <div class="walkthrough-route"><strong>Why it connects:</strong> ${esc(step.connectionPlain)}</div>
+        <div class="walkthrough-route"><strong>How it fits:</strong> ${esc(HLD_SIMPLE_CONNECTION[step.node] || step.connectionPlain)}</div>
         <div class="walkthrough-grid">${walkCards([['Starts with', step.simpleInput], ['Leaves behind', step.simpleOutput]])}</div>`;
       $('#walkthroughTechnical').innerHTML = `
         <p class="walkthrough-summary"><strong>System action:</strong> ${esc(step.action)}</p>
@@ -6220,6 +6580,7 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
     tourIdx = -1;
     inspector.classList.add('closed');
     if (kind === 'architecture') {
+      setHldLabelMode('plain');
       goPage('hld');
       $('#hldTabs [data-htab="diagram"]').click();
     } else {
