@@ -700,9 +700,9 @@ pre.code { margin: 0; padding: 13px 14px; background: var(--code-bg); color: var
 
 .guided-walkthrough {
 
-  position: fixed; right: 16px; top: 76px; bottom: auto; z-index: 100;
-  width: min(440px, calc(100vw - 32px)); max-height: min(520px, calc(100vh - 94px)); overflow-y: auto;
-  padding: 14px; background: var(--bg-elevated); color: var(--text);
+  position: fixed; right: 16px; bottom: 16px; top: auto; z-index: 100;
+  width: min(620px, calc(100vw - 32px)); max-height: min(330px, calc(100vh - 94px)); overflow-y: auto;
+  padding: 12px 14px; background: var(--bg-elevated); color: var(--text);
   border: 1px solid var(--accent-border); border-radius: 14px; box-shadow: var(--shadow-lg);
   overscroll-behavior: contain;
 
@@ -712,15 +712,17 @@ pre.code { margin: 0; padding: 13px 14px; background: var(--code-bg); color: var
 
 .walkthrough-head, .walkthrough-controls, .walkthrough-mode { display: flex; align-items: center; gap: 8px; }
 
-.walkthrough-head { justify-content: space-between; gap: 12px; }
+.walkthrough-head { justify-content: space-between; gap: 12px; cursor: grab; user-select: none; touch-action: none; }
+
+.guided-walkthrough.dragging .walkthrough-head { cursor: grabbing; }
 
 .walkthrough-kicker { color: var(--accent); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
 
-.walkthrough-title { margin: 3px 0 0; font-size: 17px; line-height: 1.25; }
+.walkthrough-title { margin: 2px 0 0; font-size: 16px; line-height: 1.2; }
 
 .walkthrough-progress { margin-left: auto; font-size: 11px; font-weight: 750; color: var(--text-muted); white-space: nowrap; }
 
-.walkthrough-mode { margin: 11px 0 9px; }
+.walkthrough-mode { margin: 7px 0 6px; }
 
 .walkthrough-mode .btn { font-size: 11px; }
 
@@ -728,21 +730,21 @@ pre.code { margin: 0; padding: 13px 14px; background: var(--code-bg); color: var
 
 .walkthrough-view { font-size: 12px; line-height: 1.5; }
 
-.walkthrough-summary { margin: 0 0 10px; color: var(--text); font-size: 13px; }
+.walkthrough-summary { margin: 0 0 6px; color: var(--text); font-size: 12.2px; }
 
-.walkthrough-route { margin: 0 0 9px; padding: 7px 9px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-subtle); color: var(--text); font-size: 11.2px; line-height: 1.4; overflow-wrap: anywhere; }
+.walkthrough-route { margin: 0 0 6px; padding: 5px 8px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-subtle); color: var(--text); font-size: 10.8px; line-height: 1.32; overflow-wrap: anywhere; }
 
 .walkthrough-route strong { color: var(--accent); }
 
 .walkthrough-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
-.walkthrough-card { min-width: 0; padding: 9px 10px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 9px; }
+.walkthrough-card { min-width: 0; padding: 6px 8px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 9px; }
 
 .walkthrough-card h4 { margin: 0 0 4px; color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: .05em; }
 
 .walkthrough-card p { margin: 0; overflow-wrap: anywhere; }
 
-.walkthrough-controls { position: sticky; bottom: 0; z-index: 1; justify-content: space-between; margin-top: 11px; padding: 8px 0 2px; border-top: 1px solid var(--border); background: var(--bg-elevated); }
+.walkthrough-controls { position: sticky; bottom: 0; z-index: 1; justify-content: space-between; margin-top: 6px; padding: 5px 0 1px; border-top: 1px solid var(--border); background: var(--bg-elevated); }
 
 .walkthrough-tip { color: var(--text-muted); font-size: 10.5px; }
 
@@ -6494,6 +6496,61 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
   const guidedPanel = $('#guidedWalkthrough');
   let guidedKind = '';
   let guidedIndex = 0;
+  let walkthroughDrag = null;
+  const walkthroughHead = guidedPanel.querySelector('.walkthrough-head');
+
+  function keepWalkthroughInViewport() {
+    if (guidedPanel.hidden) return;
+    const rect = guidedPanel.getBoundingClientRect();
+    const inset = 8;
+    const maxLeft = window.innerWidth - rect.width - inset;
+    const maxTop = window.innerHeight - rect.height - inset;
+    const left = Math.max(inset, Math.min(rect.left, maxLeft));
+    const top = Math.max(inset, Math.min(rect.top, maxTop));
+    guidedPanel.style.left = `${left}px`;
+    guidedPanel.style.top = `${top}px`;
+    guidedPanel.style.right = 'auto';
+    guidedPanel.style.bottom = 'auto';
+  }
+
+  walkthroughHead.addEventListener('pointerdown', event => {
+    if (event.target.closest('button')) return;
+    if (window.innerWidth <= 760) return;
+    const rect = guidedPanel.getBoundingClientRect();
+    walkthroughDrag = {
+      pointerId: event.pointerId,
+      offsetX: event.clientX - rect.left,
+      offsetY: event.clientY - rect.top
+    };
+    guidedPanel.style.left = `${rect.left}px`;
+    guidedPanel.style.top = `${rect.top}px`;
+    guidedPanel.style.right = 'auto';
+    guidedPanel.style.bottom = 'auto';
+    guidedPanel.classList.add('dragging');
+    walkthroughHead.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+
+  walkthroughHead.addEventListener('pointermove', event => {
+    if (!walkthroughDrag || walkthroughDrag.pointerId !== event.pointerId) return;
+    const inset = 8;
+    const rect = guidedPanel.getBoundingClientRect();
+    const left = Math.max(inset, Math.min(event.clientX - walkthroughDrag.offsetX, window.innerWidth - rect.width - inset));
+    const top = Math.max(inset, Math.min(event.clientY - walkthroughDrag.offsetY, window.innerHeight - rect.height - inset));
+    guidedPanel.style.left = `${left}px`;
+    guidedPanel.style.top = `${top}px`;
+  });
+
+  function stopWalkthroughDrag(event) {
+    if (!walkthroughDrag || walkthroughDrag.pointerId !== event.pointerId) return;
+    guidedPanel.classList.remove('dragging');
+    if (walkthroughHead.hasPointerCapture(event.pointerId)) walkthroughHead.releasePointerCapture(event.pointerId);
+    walkthroughDrag = null;
+  }
+
+  walkthroughHead.addEventListener('pointerup', stopWalkthroughDrag);
+  walkthroughHead.addEventListener('pointercancel', stopWalkthroughDrag);
+  window.addEventListener('resize', keepWalkthroughInViewport);
 
   const walkCards = entries => entries.map(([label, value]) => `
     <article class="walkthrough-card"><h4>${esc(label)}</h4><p>${esc(value || 'Not specified in source.')}</p></article>
@@ -6567,6 +6624,10 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
   function closeGuidedWalkthrough() {
     guidedPanel.hidden = true;
     guidedKind = '';
+    guidedPanel.style.removeProperty('left');
+    guidedPanel.style.removeProperty('top');
+    guidedPanel.style.removeProperty('right');
+    guidedPanel.style.removeProperty('bottom');
     cHld.clearSpot();
     cFac.clearSpot();
   }
@@ -6574,6 +6635,10 @@ window.__PLAN_DATA__ = {"ROSTER": [{"id": "R1", "f": "REQ", "name": "Requirement
   function startGuidedWalkthrough(kind) {
     guidedKind = kind;
     guidedIndex = 0;
+    guidedPanel.style.removeProperty('left');
+    guidedPanel.style.removeProperty('top');
+    guidedPanel.style.removeProperty('right');
+    guidedPanel.style.removeProperty('bottom');
     cHld.clearSpot();
     cFac.clearSpot();
     $('#tourBar').classList.remove('show');
